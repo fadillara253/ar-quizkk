@@ -160,7 +160,7 @@ const LEVELS=[
 const PRAISE=["Hebat, benar sekali!","Keren, kamu jago!","Yeay, tepat sekali!","Sempurna! Lanjutkan!","Mantap, pintar!"];
 
 /* Efek suara: sesuaikan ekstensi file di folder sounds/ (.mpeg atau .mp3) */
-const SFX_FILES = { cihuy:"sounds/cihuy.mpeg", buzzer:"sounds/buzzer.mpeg", yatta:"sounds/yatta.mpeg" };
+const SFX_FILES = { cihuy: encodeURI("sounds/cihuy sound.mp3.mpeg"), buzzer: encodeURI("sounds/wrong buzzer sound.mp3.mpeg"), yatta: encodeURI("sounds/yatta sound.mp3.mpeg") };
 let actx = null, inited = false; const bufs = {}, tags = {};
 function initAudio(){
   if(inited){ if(actx && actx.state==="suspended") actx.resume(); return; }
