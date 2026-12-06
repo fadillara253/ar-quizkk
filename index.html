@@ -159,29 +159,41 @@ const LEVELS=[
 ];
 const PRAISE=["Hebat, benar sekali!","Keren, kamu jago!","Yeay, tepat sekali!","Sempurna! Lanjutkan!","Mantap, pintar!"];
 
-/* Efek suara: sesuaikan ekstensi file di folder sounds/ (.mpeg atau .mp3) */
-const SFX_FILES = { cihuy: encodeURI("sounds/cihuy sound.mp3.mpeg"), buzzer: encodeURI("sounds/wrong buzzer sound.mp3.mpeg"), yatta: encodeURI("sounds/yatta sound.mp3.mpeg") };
-let actx = null, inited = false; const bufs = {}, tags = {};
+const SFX_CONFIG = {
+  cihuy: { src: encodeURI("sounds/cihuy sound.mp3.mpeg"), startAt: 0 },
+  buzzer: { src: encodeURI("sounds/wrong buzzer sound.mp3.mpeg"), startAt: 1.9 },
+  yatta: { src: encodeURI("sounds/yatta sound.mp3.mpeg"), startAt: 0 }
+};
+
+const sfxAudios = {};
+
 function initAudio(){
-  if(inited){ if(actx && actx.state==="suspended") actx.resume(); return; }
-  inited = true;
-  Object.keys(SFX_FILES).forEach(k=>{ const a = new Audio(SFX_FILES[k]); a.preload = "auto"; tags[k] = a; });
-  try{
-    actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
-    Object.keys(SFX_FILES).forEach(k=>{
-      fetch(SFX_FILES[k]).then(r=>r.arrayBuffer()).then(b=>actx.decodeAudioData(b)).then(d=>{ bufs[k]=d; }).catch(()=>{});
-    });
-  }catch(e){ actx = null; }
-}
-function playSfx(k){
-  try{
-    if(actx && bufs[k]){
-      if(actx.state==="suspended") actx.resume();
-      const s = actx.createBufferSource(); s.buffer = bufs[k]; s.connect(actx.destination); s.start(0); return;
+  Object.keys(SFX_CONFIG).forEach(k=>{
+    if(!sfxAudios[k]){
+      const a = new Audio(SFX_CONFIG[k].src);
+      a.preload = "auto";
+      a.load();
+      sfxAudios[k] = a;
     }
-  }catch(e){}
-  try{ const a = tags[k]; if(a){ a.currentTime = 0; const r = a.play(); if(r && r.catch) r.catch(()=>{}); } }catch(e){}
+  });
 }
+
+function playSfx(k){
+  const cfg = SFX_CONFIG[k];
+  const a = sfxAudios[k];
+  if(!cfg || !a) return;
+  try{
+    a.pause();
+    if(cfg.startAt > 0 && (!a.duration || cfg.startAt < a.duration)){
+      a.currentTime = cfg.startAt;
+    } else {
+      a.currentTime = 0;
+    }
+    const p = a.play();
+    if(p && p.catch) p.catch(()=>{});
+  }catch(e){}
+}
+
 function playCihuy(){ playSfx("cihuy"); }
 function playBuzzer(){ playSfx("buzzer"); }
 
